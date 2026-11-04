@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 
 from app.schemas.application import ApplicationCreate, ApplicationPatch, ApplicationUpdate, ApplicationResponse
 from app.database.connection import get_db
+from app.utils.dependencies import get_current_user
 
 router = APIRouter(
     prefix="/applications",
@@ -11,13 +12,19 @@ router = APIRouter(
 )
 
 @router.post("", response_model=ApplicationResponse)
-def create_application(application_data: ApplicationCreate, db: Session = Depends(get_db)):
-    application = application_service.create_application(db, application_data)
+def create_application(application_data: ApplicationCreate, db: Session = Depends(get_db), current_user = Depends(get_current_user)):
+    application = application_service.create_application(db, application_data, current_user.id)
     return application
 
 @router.get("", response_model=list[ApplicationResponse])
-def get_application(db: Session = Depends(get_db)):
-    applications = application_service.get_application(db)
+def get_application(
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_user)
+):
+    applications = application_service.get_application(
+        db,
+        current_user.id
+    )
     return applications
 
 @router.get('/{application_id}', response_model=ApplicationResponse)

@@ -9,8 +9,8 @@ def create_application(db: Session, application: Application):
 
     return application
 
-def get_application(db: Session):
-    return db.query(Application).all()
+def get_application(db: Session, user_id: int):
+    return db.query(Application).filter(Application.user_id == user_id).all()
 
 def get_application_by_id(db: Session, application_id: int):
     return db.query(Application).filter(Application.id == application_id).first()

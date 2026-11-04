@@ -6,9 +6,10 @@ from app.schemas.application import ApplicationCreate, ApplicationUpdate, Applic
 from app.repositories import application_repository
 
 
-def create_application(db: Session, application_data: ApplicationCreate):
+def create_application(db: Session, application_data: ApplicationCreate, user_id: int):
 
     application = Application(
+        user_id = user_id,
         company = application_data.company,
         job_title = application_data.job_title,
         status = application_data.status,
@@ -20,8 +21,8 @@ def create_application(db: Session, application_data: ApplicationCreate):
 
     return application_repository.create_application(db, application)
 
-def get_application(db: Session):
-    return application_repository.get_application(db)
+def get_application(db: Session, user_id: int):
+    return application_repository.get_application(db, user_id)
 
 def get_application_by_id(db: Session, application_id: int):
     return application_repository.get_application_by_id(db, application_id)

@@ -1,12 +1,8 @@
 
-from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy import DateTime, Integer, String, Text, Column, ForeignKey, Enum
 from sqlalchemy.sql import func
 
-from sqlalchemy import Enum
-
 from app.models.application_status import ApplicationStatus
-
-from sqlalchemy import Column
 
 from app.database.connection import Base
 
@@ -14,6 +10,8 @@ class Application(Base):
     __tablename__ = "applications"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
 
     company = Column(String(100), nullable=False)
     job_title = Column(String(225), nullable=False)

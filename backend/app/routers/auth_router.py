@@ -21,7 +21,7 @@ def test_auth(current_user = Depends(get_current_user)):
     }
 
 
-@router.post("/register",response_model=LoginResponse, status_code=status.HTTP_201_CREATED)
+@router.post("/register",response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register(user: UserCreate, db: Session = Depends(get_db)):
     try:
         registered_user = register_user(db = db,name= user.name, email=user.email, password=user.password)
