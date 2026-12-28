@@ -8,7 +8,7 @@ Controllers use DTOs and services under src/main/kotlin/dev/offerpath. Spring Da
 
 ## Start locally
 
-Choose a fresh MySQL database or a copy of your FastAPI database. Set DB_URL to its JDBC URL and supply your MySQL credentials. The following generates a temporary signing key for local use.
+Choose a MySQL database for OfferPath. Set DB_URL to its JDBC URL and supply your MySQL credentials. The following generates a temporary signing key for local use.
 
 ```powershell
 $env:DB_URL = 'jdbc:mysql://localhost:3306/offerpath'
@@ -22,17 +22,15 @@ $env:JWT_SECRET = [Convert]::ToBase64String($key)
 .\mvnw.cmd spring-boot:run
 ```
 
-The database must already exist. Schema initialization defaults to off. For deployment, store a stable random JWT_SECRET securely. Changing it invalidates tokens. Stop FastAPI before using port 8000 or set SERVER_PORT to 8080 for side-by-side checks.
+The database must already exist. Schema initialization defaults to off. For deployment, store a stable random JWT_SECRET securely. Changing it invalidates tokens. The API listens on port 8000 by default. Set SERVER_PORT to change it.
 
-## Check the migration
-
-On a copy, log in with an existing Argon2 account and compare its application list with FastAPI. Check timestamps and status labels. Test an edit and verify the uppercase status in MySQL. Back up the original database before switching. Retire the old API at cutover because it permits unauthenticated access by application ID.
+## API endpoints
 
 - POST /auth/register accepts name, email and password. POST /auth/login accepts email and password. Use access_token as a Bearer token for GET /auth/test-auth and all application requests. Tokens expire after 30 minutes.
 - GET /applications lists your records. Add ?job_title=Developer for exact title filtering under the database collation.
 - POST /applications and PUT /applications/{id} require company, job_title, location, job_url, source, job_description and status. Status accepts Applied, Screening, Interview, Offer, Rejected or Withdrawn.
 - GET, PATCH and DELETE /applications/{id} return 404 for another user's record. PATCH ignores nulls and omitted fields.
-- Validation errors use HTTP 422 with a short detail string. FastAPI's generated documentation routes are absent.
+- Validation errors use HTTP 422 with a short detail string.
 
 ## Configured Windows workstation
 

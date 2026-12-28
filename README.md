@@ -14,8 +14,6 @@ OfferPath is a job application tracker built with Kotlin, Spring Boot, MySQL, an
 | [backend-kotlin](backend-kotlin/README.md) | Spring Boot REST API with Spring Data JPA, MySQL, and JWT authentication |
 | [frontend](frontend/README.md) | React 19 client with TypeScript, Vite, and Tailwind CSS |
 
-These two directories contain everything needed to run the current app. The legacy Python backend is unused.
-
 ## Local setup
 
 Install JDK 21 or 25, Node.js 24 with npm, and MySQL. Set `JAVA_HOME` to your JDK directory. The backend includes a Maven wrapper. The commands below use PowerShell.
@@ -49,7 +47,7 @@ $env:DB_INIT = 'always'
 .\mvnw.cmd spring-boot:run
 ```
 
-Use `DB_INIT=always` only on the first start with an empty database. Before restarting in the same terminal, run `$env:DB_INIT = 'never'`. By default, Hibernate validates the existing schema. See the [backend guide](backend-kotlin/README.md) for migration and API details.
+Use `DB_INIT=always` only on the first start with an empty database. Before restarting in the same terminal, run `$env:DB_INIT = 'never'`. By default, Hibernate validates the existing schema. See the [backend guide](backend-kotlin/README.md) for configuration and API details.
 
 Changing `JWT_SECRET` invalidates existing tokens. Keep the signing key and database credentials on the server and out of version control.
 
