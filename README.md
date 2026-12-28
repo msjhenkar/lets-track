@@ -1,71 +1,80 @@
 ﻿# OfferPath
 
-OfferPath tracks job applications from the first submission through interviews and offers. The FastAPI service stores applications in MySQL. A separate Chrome extension previews job details from the current tab.
+OfferPath is a job application tracker built with Kotlin, Spring Boot, MySQL, and React. Save a posting, move it through the hiring process, and see which companies and sources make up your current pipeline.
 
-## Run the API locally
+- Create an account and manage your own applications.
+- Drag a card between board columns or use the status menu to update it.
+- Open Interviews to see applications currently at the interview stage.
+- Compare current stages and sources in Analytics. Counts reflect the latest status of each application, not a history of transitions.
 
-You need Python 3.14, MySQL, and Git. From a terminal, clone the repository and install the backend dependencies.
+## Project structure
 
-```sh
+| Directory | What runs there |
+| --- | --- |
+| [backend-kotlin](backend-kotlin/README.md) | Spring Boot REST API with Spring Data JPA, MySQL, and JWT authentication |
+| [frontend](frontend/README.md) | React 19 client with TypeScript, Vite, and Tailwind CSS |
+
+These two directories contain everything needed to run the current app. The legacy Python backend is unused.
+
+## Local setup
+
+Install JDK 21 or 25, Node.js 24 with npm, and MySQL. Set `JAVA_HOME` to your JDK directory. The backend includes a Maven wrapper. The commands below use PowerShell.
+
+```powershell
 git clone https://github.com/msjhenkar/lets-track.git
-cd lets-track/backend
-python -m venv .venv
+cd lets-track
 ```
 
-Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in Bash, then run `python -m pip install -r requirements.txt`.
+### 1. Create a database
 
-In a MySQL session, create the database.
+Run this in MySQL and give your local application account permission to create tables and read and write records in the new database.
 
 ```sql
-CREATE DATABASE IF NOT EXISTS job_tracker CHARACTER SET utf8mb4;
+CREATE DATABASE offerpath CHARACTER SET utf8mb4;
 ```
 
-Use a local MySQL account with permission to create tables and read and write records in this database. Configure these values in your local checkout.
+### 2. Start the Kotlin API
 
-| File relative to `backend/` | Setting | Value |
+From the repository root, provide your MySQL credentials and generate a temporary signing key.
+
+```powershell
+cd backend-kotlin
+$env:DB_URL = 'jdbc:mysql://localhost:3306/offerpath'
+$env:DB_USER = Read-Host 'MySQL username'
+$env:DB_PASSWORD = (Get-Credential -UserName $env:DB_USER -Message 'MySQL credentials').GetNetworkCredential().Password
+$key = New-Object byte[] 32
+[Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($key)
+$env:JWT_SECRET = [Convert]::ToBase64String($key)
+$env:DB_INIT = 'always'
+.\mvnw.cmd spring-boot:run
+```
+
+Use `DB_INIT=always` only on the first start with an empty database. Before restarting in the same terminal, run `$env:DB_INIT = 'never'`. By default, Hibernate validates the existing schema. See the [backend guide](backend-kotlin/README.md) for migration and API details.
+
+Changing `JWT_SECRET` invalidates existing tokens. Keep the signing key and database credentials on the server and out of version control.
+
+### 3. Start the React client
+
+In a second terminal at the repository root, run the following commands.
+
+```powershell
+cd frontend
+npm ci
+npm run dev
+```
+
+Open [OfferPath](http://127.0.0.1:5173) or the URL printed by Vite. Register, add a sample application, move it to **Interview**, and check that it appears in Interviews after refreshing.
+
+Vite forwards `/api/*` requests to `http://127.0.0.1:8000` and removes the `/api` prefix. If you change `SERVER_PORT`, update [vite.config.ts](frontend/vite.config.ts) to match. For production, configure the same routing on the web server hosting the built client.
+
+## Tests and builds
+
+Run each command from the directory shown.
+
+| Directory | Command | Result |
 | --- | --- | --- |
-| `app/database/connection.py` | `DATABASE_URL` | `mysql+pymysql://USER:PASSWORD@localhost:3306/job_tracker` |
-| `app/utils/security.py` | `SECRET_KEY` | A fresh key generated with `python -c "import secrets; print(secrets.token_urlsafe(32))"` |
+| `backend-kotlin` | `.\mvnw.cmd test` | Runs API tests against in-memory H2 |
+| `backend-kotlin` | `.\mvnw.cmd clean package` | Tests and builds the executable JAR in `target/` |
+| `frontend` | `npm run build` | Type-checks the client and writes production assets to `dist/` |
 
-Keep local credentials out of commits. The current code reads these settings directly from Python files.
-
-Start the server from `backend/`. SQLAlchemy creates missing tables on startup.
-
-```sh
-python -m uvicorn app.main:app --reload
-```
-
-Open [the API root](http://127.0.0.1:8000/) to check that the server responds, then open [Swagger UI](http://127.0.0.1:8000/docs) to try the endpoints.
-
-## Track your first application
-
-1. Use `POST /auth/register` with a name, email, and password of 8–128 characters.
-2. Send the same email and password to `POST /auth/login`. Copy the returned `access_token`.
-3. In Swagger UI, select **Authorize** and paste the token. For other HTTP clients, send `Authorization: Bearer <access_token>`.
-4. Use `POST /applications` with the following example and note the returned `id`.
-
-```json
-{
-  "company": "Example Labs",
-  "job_title": "Backend Engineer",
-  "location": "Remote",
-  "job_url": "https://example.com/jobs/42",
-  "source": "Company careers page",
-  "job_description": "Build and maintain Python APIs.",
-  "status": "Applied"
-}
-```
-
-Call `GET /applications` to see your list. When you schedule an interview, send `{"status": "Interview"}` to `PATCH /applications/{id}`, replacing `{id}` with the saved ID.
-
-Supported statuses are `Applied`, `Screening`, `Interview`, `Offer`, `Rejected`, and `Withdrawn`.
-
-> **Local development only.** Creating and listing applications requires authentication. The individual record routes for reading, updating, and deleting applications lack ownership checks. Keep the API private and use sample data until those checks are in place.
-
-## Try the Chrome extension
-
-1. Open `chrome://extensions` and enable **Developer mode**.
-2. Select **Load unpacked** and choose [backend/extension](backend/extension).
-3. Open or refresh a job posting and click **Job Tracker** in the extensions menu.
-
-The popup shows the job title, company, location, and URL. Detection depends on the site's HTML. Missing fields appear as **Not detected**. The popup only previews details, so use the API to save an application.
+On macOS or Linux, use `./mvnw` in place of `.\mvnw.cmd` and export the same environment variables in your shell.

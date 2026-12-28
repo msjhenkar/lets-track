@@ -1,0 +1,59 @@
+﻿@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+  --color-primary: #315fdb;
+  --color-primary-foreground: white;
+  --color-foreground: #192338;
+  --color-muted-foreground: #606d82;
+  --color-border: #dfe4ec;
+  --color-input: #d2d9e4;
+  --color-ring: #719bf3;
+  --color-card: white;
+  --color-card-foreground: #192338;
+  --color-background: white;
+  --color-accent: #edf3ff;
+  --color-accent-foreground: #224caf;
+  --color-destructive: #be2544;
+}
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    @apply bg-[#f6f8fb] text-sm text-foreground antialiased;
+  }
+  button:enabled,
+  select {
+    cursor: pointer;
+  }
+  h1 {
+    @apply text-2xl font-semibold tracking-tight sm:text-[28px];
+  }
+  h2 {
+    @apply font-semibold text-base tracking-tight;
+  }
+  label {
+    @apply grid gap-2 font-medium;
+  }
+  select,
+  textarea {
+    @apply bg-white border border-input rounded-md px-3 py-2 text-sm font-normal shadow-xs focus-visible:outline-primary;
+  }
+  input {
+    @apply font-normal;
+  }
+}
+[data-slot="card"] {
+  border-radius: 14px;
+  box-shadow: 0 2px 5px #152a4c05;
+}
+[data-slot="input"] {
+  background: white;
+}
+.auth [data-slot="input"] {
+  height: 44px;
+}
+.auth {
+  background: linear-gradient(#f7faff, #e2edfc);
+}
