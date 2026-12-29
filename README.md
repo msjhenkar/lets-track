@@ -76,3 +76,8 @@ Run each command from the directory shown.
 | `frontend` | `npm run build` | Type-checks the client and writes production assets to `dist/` |
 
 On macOS or Linux, use `./mvnw` in place of `.\mvnw.cmd` and export the same environment variables in your shell.
+
+
+## Original Python API
+
+The [original FastAPI backend](backend-python/) uses SQLAlchemy and MySQL. The current React client targets the Kotlin API. To run the earlier API separately, set DATABASE_URL to a SQLAlchemy URL for a separate MySQL database and SECRET_KEY to a private JWT signing key. From backend-python, install dependencies with python -m pip install -r requirements.txt and start the API with python -m uvicorn app.main:app.
