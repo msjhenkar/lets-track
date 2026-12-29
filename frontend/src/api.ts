@@ -60,7 +60,7 @@ async function request<T>(
     throw Error(
       typeof body?.detail === "string"
         ? body.detail
-        : "Request failed. Check that Spring Boot is running on port 8000.",
+        : "Request failed. Check that FastAPI is running on port 8000.",
     );
   return body;
 }
